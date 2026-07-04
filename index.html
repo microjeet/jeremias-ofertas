@@ -753,7 +753,7 @@
       <div class="hero-inner">
         <div class="hero-tag">
           <span class="live-dot"></span>
-          Atualizado diariamente pelo agente
+          <span id="stat-atualizado">Atualizado diariamente pelo agente</span>
         </div>
         <h1>As melhores<br/><em>ofertas</em> do Brasil</h1>
         <p class="hero-sub">
@@ -800,14 +800,14 @@
         <div class="section-title">Todas as ofertas</div>
       </div>
       <div class="filter-bar" id="filter-all">
-        <button class="filter-chip active" onclick="filterProducts('all','todos')">Todos</button>
-        <button class="filter-chip" onclick="filterProducts('all','shopee')">Shopee</button>
-        <button class="filter-chip" onclick="filterProducts('all','mercado-livre')">Mercado Livre</button>
-        <button class="filter-chip" onclick="filterProducts('all','aliexpress')">AliExpress</button>
-        <button class="filter-chip" onclick="filterProducts('all','eletronicos')">Eletrônicos</button>
-        <button class="filter-chip" onclick="filterProducts('all','casa')">Casa</button>
-        <button class="filter-chip" onclick="filterProducts('all','moda')">Moda</button>
-        <button class="filter-chip" onclick="filterProducts('all','esporte')">Esporte</button>
+        <button class="filter-chip active" data-category="todos" onclick="filterProducts('all','todos')">Todos</button>
+        <button class="filter-chip" data-category="shopee" onclick="filterProducts('all','shopee')">Shopee</button>
+        <button class="filter-chip" data-category="mercado-livre" onclick="filterProducts('all','mercado-livre')">Mercado Livre</button>
+        <button class="filter-chip" data-category="aliexpress" onclick="filterProducts('all','aliexpress')">AliExpress</button>
+        <button class="filter-chip" data-category="eletronicos" onclick="filterProducts('all','eletronicos')">Eletrônicos</button>
+        <button class="filter-chip" data-category="casa" onclick="filterProducts('all','casa')">Casa</button>
+        <button class="filter-chip" data-category="moda" onclick="filterProducts('all','moda')">Moda</button>
+        <button class="filter-chip" data-category="esporte" onclick="filterProducts('all','esporte')">Esporte</button>
       </div>
       <div class="products-grid" id="grid-all"></div>
     </div>
@@ -831,11 +831,11 @@
         </div>
       </div>
       <div class="filter-bar" id="filter-shopee">
-        <button class="filter-chip active" onclick="filterProducts('shopee','todos')">Todos</button>
-        <button class="filter-chip" onclick="filterProducts('shopee','eletronicos')">Eletrônicos</button>
-        <button class="filter-chip" onclick="filterProducts('shopee','casa')">Casa</button>
-        <button class="filter-chip" onclick="filterProducts('shopee','moda')">Moda</button>
-        <button class="filter-chip" onclick="filterProducts('shopee','esporte')">Esporte</button>
+        <button class="filter-chip active" data-category="todos" onclick="filterProducts('shopee','todos')">Todos</button>
+        <button class="filter-chip" data-category="eletronicos" onclick="filterProducts('shopee','eletronicos')">Eletrônicos</button>
+        <button class="filter-chip" data-category="casa" onclick="filterProducts('shopee','casa')">Casa</button>
+        <button class="filter-chip" data-category="moda" onclick="filterProducts('shopee','moda')">Moda</button>
+        <button class="filter-chip" data-category="esporte" onclick="filterProducts('shopee','esporte')">Esporte</button>
       </div>
       <div class="products-grid" id="grid-shopee"></div>
     </div>
@@ -859,10 +859,10 @@
         </div>
       </div>
       <div class="filter-bar" id="filter-meli">
-        <button class="filter-chip active" onclick="filterProducts('meli','todos')">Todos</button>
-        <button class="filter-chip" onclick="filterProducts('meli','eletronicos')">Eletrônicos</button>
-        <button class="filter-chip" onclick="filterProducts('meli','casa')">Casa</button>
-        <button class="filter-chip" onclick="filterProducts('meli','moda')">Moda</button>
+        <button class="filter-chip active" data-category="todos" onclick="filterProducts('meli','todos')">Todos</button>
+        <button class="filter-chip" data-category="eletronicos" onclick="filterProducts('meli','eletronicos')">Eletrônicos</button>
+        <button class="filter-chip" data-category="casa" onclick="filterProducts('meli','casa')">Casa</button>
+        <button class="filter-chip" data-category="moda" onclick="filterProducts('meli','moda')">Moda</button>
       </div>
       <div class="products-grid" id="grid-meli"></div>
     </div>
@@ -886,10 +886,10 @@
         </div>
       </div>
       <div class="filter-bar" id="filter-ali">
-        <button class="filter-chip active" onclick="filterProducts('ali','todos')">Todos</button>
-        <button class="filter-chip" onclick="filterProducts('ali','eletronicos')">Eletrônicos</button>
-        <button class="filter-chip" onclick="filterProducts('ali','casa')">Casa</button>
-        <button class="filter-chip" onclick="filterProducts('ali','gadgets')">Gadgets</button>
+        <button class="filter-chip active" data-category="todos" onclick="filterProducts('ali','todos')">Todos</button>
+        <button class="filter-chip" data-category="eletronicos" onclick="filterProducts('ali','eletronicos')">Eletrônicos</button>
+        <button class="filter-chip" data-category="casa" onclick="filterProducts('ali','casa')">Casa</button>
+        <button class="filter-chip" data-category="gadgets" onclick="filterProducts('ali','gadgets')">Gadgets</button>
       </div>
       <div class="products-grid" id="grid-ali"></div>
     </div>
@@ -949,6 +949,12 @@
       outros:      'https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=400&q=70',
     };
 
+    /* Remove prefixo "R$" duplicado (ex: "R$ R$ 54,99" -> "R$ 54,99") vindo do sync */
+    function normalizePrice(price) {
+      if (!price) return price;
+      return price.replace(/^(R\$\s*)+/i, 'R$ ');
+    }
+
     /* Carrega products.json gerado pelo sync_shopee.py */
     async function loadProducts() {
       try {
@@ -963,8 +969,8 @@
           platform:    p.platform,           // 'shopee' | 'mercado-livre' | 'aliexpress'
           category:    p.category,
           title:       p.title,
-          price:       p.price,
-          oldPrice:    p.oldPrice  || '',
+          price:       normalizePrice(p.price),
+          oldPrice:    normalizePrice(p.oldPrice || ''),
           discount:    p.discount  || '',
           rating:      p.rating    || '4.7',
           reviews:     p.reviews   || '',
@@ -1006,18 +1012,26 @@
       'aliexpress':    { label: 'AliExpress',    cls: 'platform-ali',    cta: 'cta-ali',    emoji: '📦' },
     };
 
+    /* Escapa texto vindo dos dados (títulos raspados podem conter ", ', &, < etc.) */
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+      }[c]));
+    }
+
     /* Build a product card */
     function buildCard(p) {
       const pl = PLAT[p.platform];
+      const title = escapeHtml(p.title);
       return `
         <div class="product-card fade-in">
           <div class="card-img-wrap">
-            <img src="${p.img}" onerror="loadShopeeImg(this, '${p.link}')" loading="lazy" alt="${p.title}" loading="lazy" />
+            <img src="${p.img}" onerror="loadShopeeImg(this, '${p.link}')" loading="lazy" alt="${title}" />
             <span class="card-platform ${pl.cls}">${pl.emoji} ${pl.label}</span>
             ${p.discount ? `<span class="card-discount">${p.discount}</span>` : ''}
           </div>
           <div class="card-body">
-            <div class="card-title">${p.title}</div>
+            <div class="card-title">${title}</div>
             <div class="card-rating">
               <span class="stars">★★★★★</span>
               ${p.rating} <span>(${p.reviews})</span>
@@ -1026,7 +1040,8 @@
               <span class="price-current">${p.price}</span>
               ${p.oldPrice ? `<span class="price-old">${p.oldPrice}</span>` : ''}
             </div>
-            <a class="card-cta ${pl.cta}" href="${p.link}" target="_blank" rel="nofollow noopener" onclick="trackClick('${p.id}','${p.platform}','${p.title.replace(/'/g,"")}')">
+            <a class="card-cta ${pl.cta}" href="${p.link}" target="_blank" rel="nofollow noopener"
+               data-track-id="${p.id}" data-track-platform="${p.platform}" data-track-title="${title}">
               Ver oferta ${pl.emoji}
             </a>
           </div>
@@ -1037,16 +1052,17 @@
     function buildFeatured(p) {
       if (!p) return '';
       const pl = PLAT[p.platform];
+      const title = escapeHtml(p.title);
       return `
         <div class="featured-deal fade-in">
           <div class="featured-img">
-            <img src="${p.img}" onerror="loadShopeeImg(this, '${p.link}')" loading="lazy" alt="${p.title}" loading="lazy" />
+            <img src="${p.img}" onerror="loadShopeeImg(this, '${p.link}')" loading="lazy" alt="${title}" />
           </div>
           <div class="featured-body">
             <div>
               <div class="featured-tag">🔥 Destaque ${pl.label}</div>
-              <h3 class="featured-title" style="margin-top:12px">${p.title}</h3>
-              <p style="color:var(--text2);font-size:14px;margin-top:8px">${p.featuredDesc || ''}</p>
+              <h3 class="featured-title" style="margin-top:12px">${title}</h3>
+              <p style="color:var(--text2);font-size:14px;margin-top:8px">${escapeHtml(p.featuredDesc || '')}</p>
             </div>
             <div>
               <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:16px">
@@ -1054,7 +1070,8 @@
                 ${p.oldPrice ? `<span class="featured-old">${p.oldPrice}</span>` : ''}
                 ${p.discount ? `<span class="card-discount" style="position:static">${p.discount}</span>` : ''}
               </div>
-              <a class="card-cta ${pl.cta}" href="${p.link}" target="_blank" rel="nofollow noopener" style="max-width:260px" onclick="trackClick('${p.id}_featured','${p.platform}','${p.title.replace(/'/g,"")}')">
+              <a class="card-cta ${pl.cta}" href="${p.link}" target="_blank" rel="nofollow noopener" style="max-width:260px"
+                 data-track-id="${p.id}_featured" data-track-platform="${p.platform}" data-track-title="${title}">
                 Ver oferta completa ${pl.emoji}
               </a>
             </div>
@@ -1115,7 +1132,7 @@
       // Update active chip
       const bar = document.getElementById('filter-' + section);
       bar.querySelectorAll('.filter-chip').forEach(c => {
-        c.classList.toggle('active', c.textContent.toLowerCase().includes(category) || (category === 'todos' && c.textContent === 'Todos'));
+        c.classList.toggle('active', c.dataset.category === category);
       });
 
       // Map section → grid + platform
@@ -1177,6 +1194,13 @@
         });
       showToast(`Redirecionando para oferta • ${platform} 🔗`);
     }
+
+    /* Delegação de clique: evita construir onclick="" com dados não confiáveis (títulos raspados) */
+    document.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-track-id]');
+      if (!el) return;
+      trackClick(el.dataset.trackId, el.dataset.trackPlatform, el.dataset.trackTitle);
+    });
 
     function showToast(msg) {
       const t = document.getElementById('toast');
